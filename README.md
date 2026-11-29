@@ -324,7 +324,7 @@ Functions include:
 
 ### `retrieval.py`
 
-Implements **semantic similarity-based skill retrieval** using sentence embeddings.
+Implements skill retrieval using TF-IDF, sentence-embedding cosine similarity, or a cross-encoder that scores each question-skill pair jointly. The cross-encoder can run on CPU with `--retriever cross_encoder --cross-encoder-device cpu`.
 
 Given a target question, the module retrieves the most semantically similar skills from the skill library.
 

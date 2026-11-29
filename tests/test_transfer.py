@@ -227,6 +227,59 @@ def test_embedding_backend_selects_sentence_transformers_encoder(monkeypatch):
     assert scorer.scores("rank the items")[0] > 0.999
 
 
+def test_cross_encoder_ranks_question_skill_pairs_and_caches_scores():
+    from src.retrieval import CrossEncoderScorer, retrieve
+
+    class FakeCrossEncoder:
+        def __init__(self):
+            self.calls = []
+
+        def predict(self, pairs, **kwargs):
+            self.calls.append(pairs)
+            return [1.0 if "Track swaps" in skill else 0.1 for _, skill in pairs]
+
+    model = FakeCrossEncoder()
+    scorer = CrossEncoderScorer(SKILLS, model=model, batch_size=8)
+
+    top = retrieve("follow the swaps", SKILLS, 1, scorer)[0][0]
+    scorer.scores("follow the swaps")
+
+    assert top["skill_id"] == "skill_003"
+    assert len(model.calls) == 1
+    assert model.calls[0][2][1].startswith("Skill: Track swaps")
+    assert "Avoid when:" in model.calls[0][2][1]
+
+
+def test_cross_encoder_rejects_mismatched_score_count():
+    from src.retrieval import CrossEncoderScorer
+
+    class WrongCount:
+        def predict(self, pairs, **kwargs):
+            return [0.5]
+
+    scorer = CrossEncoderScorer(SKILLS, model=WrongCount())
+    try:
+        scorer.scores("question")
+        assert False
+    except ValueError as error:
+        assert "different number of scores" in str(error)
+
+
+def test_cross_encoder_rejects_non_finite_scores():
+    from src.retrieval import CrossEncoderScorer
+
+    class NonFinite:
+        def predict(self, pairs, **kwargs):
+            return [float("nan")] * len(pairs)
+
+    scorer = CrossEncoderScorer(SKILLS, model=NonFinite())
+    try:
+        scorer.scores("question")
+        assert False
+    except ValueError as error:
+        assert "non-finite" in str(error)
+
+
 # ------------------------------------------------- separate applicability judge
 
 def test_judge_model_is_used_only_for_applicability_judgments():

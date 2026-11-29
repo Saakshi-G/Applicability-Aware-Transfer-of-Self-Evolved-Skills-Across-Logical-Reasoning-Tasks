@@ -26,7 +26,11 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.dataset import load_split
 from src.evaluation import MeteredLLM, format_table, summarize
-from src.retrieval import DEFAULT_EMBEDDING_MODEL, make_scorer
+from src.retrieval import (
+    DEFAULT_CROSS_ENCODER_MODEL,
+    DEFAULT_EMBEDDING_MODEL,
+    make_scorer,
+)
 from src.skill_library import SkillLibrary
 from src.transfer import CONDITIONS, PromptCache, StubLLM, select_skills, solve_with_selection
 
@@ -45,6 +49,16 @@ def _hash_embed(texts, dim=64):
     return out
 
 
+class _DryRunCrossEncoder:
+    def predict(self, pairs, **kwargs):
+        scores = []
+        for question, skill in pairs:
+            question_words = set(question.lower().split())
+            skill_words = set(skill.lower().split())
+            scores.append(len(question_words & skill_words) / max(1, len(question_words | skill_words)))
+        return scores
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--library", required=True, help="skill library JSON (from run_skill_evolution or build_candidate_library)")
@@ -54,13 +68,17 @@ def main():
     parser.add_argument("--split", default="test", choices=["dev", "validation", "evolution", "test"])
     parser.add_argument("--k", type=int, default=3, help="skills shown by random / similarity / applicability")
     parser.add_argument("--pool", type=int, default=None, help="applicability: judge only the N most similar skills (default: all)")
-    parser.add_argument("--retriever", default="tfidf", choices=["tfidf", "embedding"],
+    parser.add_argument("--retriever", default="tfidf", choices=["tfidf", "embedding", "cross_encoder"],
                         help="similarity scorer for the similarity condition and for ranking in applicability: "
-                             "tfidf = lexical (default), embedding = semantic sentence embeddings")
+                             "tfidf = lexical, embedding = sentence embeddings, cross_encoder = pairwise relevance scoring")
     parser.add_argument("--embedding-model", default=DEFAULT_EMBEDDING_MODEL)
     parser.add_argument("--embedding-backend", default="hf_mean_pool",
                         choices=["hf_mean_pool", "sentence_transformers"],
                         help="embedding implementation; compare the current mean pooling with the model's configured pooling")
+    parser.add_argument("--cross-encoder-model", default=DEFAULT_CROSS_ENCODER_MODEL)
+    parser.add_argument("--cross-encoder-device", default=None, choices=["cpu", "cuda"],
+                        help="cross-encoder device (default: library-selected; use cpu to run locally)")
+    parser.add_argument("--cross-encoder-batch-size", type=int, default=32)
     parser.add_argument("--judge-model", default=None,
                         help="a separate (usually stronger) model that makes the applicability YES/NO judgments; "
                              "the solver stays the main model. Default: the main model judges itself.")
@@ -108,17 +126,24 @@ def main():
     print(f"library: {args.library} ({len(skills)} skills)   target: {args.family}/{args.split} ({len(examples)} questions)   k={args.k}")
 
     embed_fn = _hash_embed if (args.dry_run and args.retriever == "embedding") else None
+    cross_encoder = _DryRunCrossEncoder() if (args.dry_run and args.retriever == "cross_encoder") else None
     scorer = make_scorer(
         args.retriever,
         skills,
         model_name=args.embedding_model,
         embed_fn=embed_fn,
         embedding_backend=args.embedding_backend,
+          cross_encoder_model=args.cross_encoder_model,
+          cross_encoder_device=args.cross_encoder_device,
+          cross_encoder_batch_size=args.cross_encoder_batch_size,
+          cross_encoder=cross_encoder,
     )
     print(
         f"retriever: {args.retriever}"
         + (f" ({args.embedding_model}, {args.embedding_backend})"
-           if args.retriever == "embedding" and not args.dry_run else "")
+              if args.retriever == "embedding" and not args.dry_run else "")
+          + (f" ({args.cross_encoder_model}, device={args.cross_encoder_device or 'auto'})"
+              if args.retriever == "cross_encoder" and not args.dry_run else "")
     )
     cache = PromptCache()
     results, costs, applic_rows = {}, {}, []
@@ -163,6 +188,8 @@ def main():
         "k": args.k, "seed": args.seed, "model": description,
         "retriever": args.retriever, "embedding_model": args.embedding_model,
         "embedding_backend": args.embedding_backend,
+        "cross_encoder_model": args.cross_encoder_model,
+        "cross_encoder_device": args.cross_encoder_device or "auto",
         "judge_model": judge_description, "conditions": rows,
     }, indent=2), encoding="utf-8")
 

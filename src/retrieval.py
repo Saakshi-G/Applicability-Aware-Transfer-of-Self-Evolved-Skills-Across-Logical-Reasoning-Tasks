@@ -11,7 +11,8 @@ skill, and ties are broken by library order.
 embeddings (default model sentence-transformers/all-MiniLM-L6-v2). Select the
 hand-built `hf_mean_pool` or configured `sentence_transformers` encoder with
 `make_scorer`. Any object with .scores(question) -> list of floats, one per
-skill, also works as a scorer.
+skill, also works as a scorer. `CrossEncoderScorer` compares each question and
+skill together and can rerank the full (small) library.
 """
 import math
 from collections import Counter
@@ -56,6 +57,7 @@ class TfidfScorer:
 
 
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+DEFAULT_CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-TinyBERT-L-2-v2"
 
 
 def hf_embed_fn(model_name=DEFAULT_EMBEDDING_MODEL, batch_size=32):
@@ -132,14 +134,69 @@ class EmbeddingScorer:
         return [sum(a * b for a, b in zip(q, v)) for v in self.skill_vectors]
 
 
+def cross_encoder_skill_text(skill):
+    fields = (
+        ("Procedure", "description"),
+        ("Use when", "applies_when"),
+        ("Avoid when", "does_not_apply_when"),
+    )
+    parts = [f"Skill: {skill.get('name', '')}"]
+    parts.extend(f"{label}: {skill.get(key, '')}" for label, key in fields if skill.get(key))
+    return "\n".join(parts)
+
+
+class CrossEncoderScorer:
+    """Score each question-skill pair jointly with a cross-encoder."""
+
+    def __init__(self, skills, model_name=DEFAULT_CROSS_ENCODER_MODEL,
+                 device=None, batch_size=32, model=None):
+        if model is None:
+            from sentence_transformers import CrossEncoder
+
+            model = CrossEncoder(model_name, device=device)
+        self.model = model
+        self.skill_texts = [cross_encoder_skill_text(skill) for skill in skills]
+        self.batch_size = batch_size
+        self._cache = {}
+
+    def scores(self, question):
+        if question not in self._cache:
+            pairs = [(question, skill_text) for skill_text in self.skill_texts]
+            raw_scores = self.model.predict(
+                pairs,
+                batch_size=self.batch_size,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            )
+            if hasattr(raw_scores, "tolist"):
+                raw_scores = raw_scores.tolist()
+            scores = []
+            for score in raw_scores:
+                if isinstance(score, (list, tuple)):
+                    if len(score) != 1:
+                        raise ValueError("cross-encoder must return one relevance score per pair")
+                    score = score[0]
+                score = float(score)
+                if not math.isfinite(score):
+                    raise ValueError("cross-encoder returned a non-finite relevance score")
+                scores.append(score)
+            if len(scores) != len(self.skill_texts):
+                raise ValueError("cross-encoder returned a different number of scores than input pairs")
+            self._cache[question] = scores
+        return list(self._cache[question])
+
+
 def _unit(vec):
     norm = math.sqrt(sum(x * x for x in vec))
     return [x / norm for x in vec] if norm else list(vec)
 
 
 def make_scorer(kind, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None,
-                embedding_backend="hf_mean_pool"):
-    """kind: "tfidf" (lexical, default) or "embedding" (semantic)."""
+                embedding_backend="hf_mean_pool",
+                cross_encoder_model=DEFAULT_CROSS_ENCODER_MODEL,
+                cross_encoder_device=None, cross_encoder_batch_size=32,
+                cross_encoder=None):
+    """Build a lexical, bi-encoder, or question-skill cross-encoder scorer."""
     if kind == "tfidf":
         return TfidfScorer(skills)
     if kind == "embedding":
@@ -149,7 +206,18 @@ def make_scorer(kind, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None,
             embed_fn=embed_fn,
             embedding_backend=embedding_backend,
         )
-    raise ValueError(f"unknown retriever '{kind}' (use 'tfidf' or 'embedding')")
+    if kind == "cross_encoder":
+        return CrossEncoderScorer(
+            skills,
+            model_name=cross_encoder_model,
+            device=cross_encoder_device,
+            batch_size=cross_encoder_batch_size,
+            model=cross_encoder,
+        )
+    raise ValueError(
+        f"unknown retriever '{kind}' "
+        "(use 'tfidf', 'embedding', or 'cross_encoder')"
+    )
 
 
 def rank_skills(question, skills, scorer=None):
