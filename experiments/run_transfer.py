@@ -58,6 +58,9 @@ def main():
                         help="similarity scorer for the similarity condition and for ranking in applicability: "
                              "tfidf = lexical (default), embedding = semantic sentence embeddings")
     parser.add_argument("--embedding-model", default=DEFAULT_EMBEDDING_MODEL)
+    parser.add_argument("--embedding-backend", default="hf_mean_pool",
+                        choices=["hf_mean_pool", "sentence_transformers"],
+                        help="embedding implementation; compare the current mean pooling with the model's configured pooling")
     parser.add_argument("--judge-model", default=None,
                         help="a separate (usually stronger) model that makes the applicability YES/NO judgments; "
                              "the solver stays the main model. Default: the main model judges itself.")
@@ -105,8 +108,18 @@ def main():
     print(f"library: {args.library} ({len(skills)} skills)   target: {args.family}/{args.split} ({len(examples)} questions)   k={args.k}")
 
     embed_fn = _hash_embed if (args.dry_run and args.retriever == "embedding") else None
-    scorer = make_scorer(args.retriever, skills, model_name=args.embedding_model, embed_fn=embed_fn)
-    print(f"retriever: {args.retriever}" + (f" ({args.embedding_model})" if args.retriever == "embedding" and not args.dry_run else ""))
+    scorer = make_scorer(
+        args.retriever,
+        skills,
+        model_name=args.embedding_model,
+        embed_fn=embed_fn,
+        embedding_backend=args.embedding_backend,
+    )
+    print(
+        f"retriever: {args.retriever}"
+        + (f" ({args.embedding_model}, {args.embedding_backend})"
+           if args.retriever == "embedding" and not args.dry_run else "")
+    )
     cache = PromptCache()
     results, costs, applic_rows = {}, {}, []
 
@@ -147,7 +160,10 @@ def main():
     rows = summarize(results, costs)
     (out_dir / "summary.json").write_text(json.dumps({
         "library": args.library, "n_skills": len(skills), "target": f"{args.family}/{args.split}",
-        "k": args.k, "seed": args.seed, "model": description, "retriever": args.retriever, "judge_model": judge_description, "conditions": rows,
+        "k": args.k, "seed": args.seed, "model": description,
+        "retriever": args.retriever, "embedding_model": args.embedding_model,
+        "embedding_backend": args.embedding_backend,
+        "judge_model": judge_description, "conditions": rows,
     }, indent=2), encoding="utf-8")
 
     print("\n" + format_table(rows))

@@ -208,6 +208,25 @@ def test_make_scorer_and_importing_retrieval_loads_no_model():
         pass
 
 
+def test_embedding_backend_selects_sentence_transformers_encoder(monkeypatch):
+    import src.retrieval as retrieval
+    calls = []
+
+    def fake_sentence_transformer(model_name):
+        calls.append(model_name)
+        return _toy_embed
+
+    monkeypatch.setattr(retrieval, "sentence_transformer_embed_fn", fake_sentence_transformer)
+    skills = [{"skill_id": "a", "name": "Order", "description": "rank items", "applies_when": "position"}]
+    scorer = retrieval.make_scorer(
+        "embedding", skills, model_name="test-model",
+        embedding_backend="sentence_transformers",
+    )
+
+    assert calls == ["test-model"]
+    assert scorer.scores("rank the items")[0] > 0.999
+
+
 # ------------------------------------------------- separate applicability judge
 
 def test_judge_model_is_used_only_for_applicability_judgments():

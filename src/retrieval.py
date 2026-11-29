@@ -8,10 +8,10 @@ semantic: a question with no words in common with any skill scores 0 for every
 skill, and ties are broken by library order.
 
 `EmbeddingScorer` is the semantic version: cosine similarity between sentence
-embeddings (default model sentence-transformers/all-MiniLM-L6-v2, loaded with
-`transformers`, so no extra package). Use `make_scorer("tfidf" | "embedding",
-skills)` to pick one. Any object with .scores(question) -> list of floats, one
-per skill, also works as a scorer.
+embeddings (default model sentence-transformers/all-MiniLM-L6-v2). Select the
+hand-built `hf_mean_pool` or configured `sentence_transformers` encoder with
+`make_scorer`. Any object with .scores(question) -> list of floats, one per
+skill, also works as a scorer.
 """
 import math
 from collections import Counter
@@ -83,6 +83,25 @@ def hf_embed_fn(model_name=DEFAULT_EMBEDDING_MODEL, batch_size=32):
     return embed
 
 
+def sentence_transformer_embed_fn(model_name=DEFAULT_EMBEDDING_MODEL, batch_size=32):
+    """texts -> vectors using the model's configured Sentence Transformers pooling."""
+    from sentence_transformers import SentenceTransformer
+
+    model = SentenceTransformer(model_name)
+
+    def embed(texts):
+        vectors = model.encode(
+            texts,
+            batch_size=batch_size,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return vectors.tolist()
+
+    return embed
+
+
 class EmbeddingScorer:
     """Cosine similarity between sentence embeddings of the question and each skill.
 
@@ -90,8 +109,19 @@ class EmbeddingScorer:
     model. By default it loads `model_name` on first use.
     """
 
-    def __init__(self, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None):
-        self.embed = embed_fn or hf_embed_fn(model_name)
+    def __init__(self, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None,
+                 embedding_backend="hf_mean_pool"):
+        if embed_fn is not None:
+            self.embed = embed_fn
+        elif embedding_backend == "hf_mean_pool":
+            self.embed = hf_embed_fn(model_name)
+        elif embedding_backend == "sentence_transformers":
+            self.embed = sentence_transformer_embed_fn(model_name)
+        else:
+            raise ValueError(
+                f"unknown embedding backend '{embedding_backend}' "
+                "(use 'hf_mean_pool' or 'sentence_transformers')"
+            )
         self.skill_vectors = [_unit(v) for v in self.embed([retrieval_text(s) for s in skills])]
         self._cache = {}
 
@@ -107,12 +137,18 @@ def _unit(vec):
     return [x / norm for x in vec] if norm else list(vec)
 
 
-def make_scorer(kind, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None):
+def make_scorer(kind, skills, model_name=DEFAULT_EMBEDDING_MODEL, embed_fn=None,
+                embedding_backend="hf_mean_pool"):
     """kind: "tfidf" (lexical, default) or "embedding" (semantic)."""
     if kind == "tfidf":
         return TfidfScorer(skills)
     if kind == "embedding":
-        return EmbeddingScorer(skills, model_name=model_name, embed_fn=embed_fn)
+        return EmbeddingScorer(
+            skills,
+            model_name=model_name,
+            embed_fn=embed_fn,
+            embedding_backend=embedding_backend,
+        )
     raise ValueError(f"unknown retriever '{kind}' (use 'tfidf' or 'embedding')")
 
 
