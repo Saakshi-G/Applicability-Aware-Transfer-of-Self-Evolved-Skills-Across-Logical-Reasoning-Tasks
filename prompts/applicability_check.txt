@@ -1,0 +1,43 @@
+You are evaluating whether a previously learned reasoning skill is applicable
+to a new logical reasoning question.
+
+Your task is to determine whether the skill's reasoning procedure is
+appropriate for solving the question. Do not decide based only on whether
+the skill and question share similar words or topics.
+
+Consider the following:
+1. What type of reasoning does the question require?
+2. What reasoning procedure does the skill provide?
+3. Does the skill's procedure directly support the reasoning required?
+4. Are the assumptions or conditions of the skill compatible with the question?
+5. Could applying the skill help solve the question without introducing
+   incorrect assumptions?
+
+A skill may be applicable even if it was originally developed for a
+different task, provided its reasoning procedure transfers appropriately.
+
+A skill should be rejected if its procedure is irrelevant, relies on
+incompatible assumptions, or is likely to mislead the solver.
+
+Question:
+{question}
+
+Candidate Skill:
+Name: {skill_name}
+Description: {skill_description}
+Applies When: {applies_when}
+Does Not Apply When: {does_not_apply_when}
+
+Evaluate the candidate skill independently.
+
+Return your decision in the following JSON format only:
+
+{
+  "applicable": true,
+  "reason": "Briefly explain why the skill's reasoning procedure is or is not appropriate for this question."
+}
+
+The value of "applicable" must be a boolean: true or false.
+Do not solve the question.
+Do not modify or rewrite the skill.
+Do not include any text outside the JSON response.
