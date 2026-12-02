@@ -1,0 +1,35 @@
+{
+  "mode": "live",
+  "split": "tracking_shuffled_objects:dev",
+  "screened_questions": 5,
+  "baseline_errors_found": 3,
+  "baseline_parse_failures_in_screen": 0,
+  "selected_baseline_wrong_questions": 3,
+  "desired_baseline_wrong_questions": 3,
+  "max_screen": 20,
+  "enough_baseline_errors_found": true,
+  "checker": {
+    "kept": 0,
+    "rejected": 3,
+    "indeterminate": 0
+  },
+  "correct_on_selected_subset": {
+    "no_skills": 0,
+    "forced_skill": 2,
+    "applicability_selected": 0
+  },
+  "conditional_accuracy_on_selected_subset": {
+    "no_skills": 0.0,
+    "forced_skill": 0.6666666666666666,
+    "applicability_selected": 0.0
+  },
+  "forced_skill_repairs": 2,
+  "checker_kept_repairs": 0,
+  "checker_rejected_but_forced_repaired": 2,
+  "checker_rejected_and_forced_stayed_wrong": 1,
+  "forced_solver_parse_failures": 0,
+  "warning": "These examples were intentionally selected because the no-skills model was wrong. Conditional accuracy is not representative accuracy on the full dev/test set. No negative-transfer rate can be estimated on this subset because it contains no baseline-correct cases. A repaired answer does not prove the skill caused the change; these are a tiny DEV pilot, not held-out or statistically significant results.",
+  "solver": "ollama:qwen2.5:3b-instruct:temperature=0:seed=0:num_predict=1536:digest=357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "applicability_judge": "gemini:gemini-3.5-flash-lite",
+  "solver_note": "Local Ollama Qwen2.5-3B-Instruct is quantized by default. Do NOT compare its accuracy directly with the team's unquantized Hugging Face model results on SOL."
+}

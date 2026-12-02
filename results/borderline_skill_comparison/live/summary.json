@@ -1,0 +1,56 @@
+{
+  "mode": "live",
+  "questions_completed": 3,
+  "questions_planned": 3,
+  "partial_run": false,
+  "split": "tracking_shuffled_objects:dev",
+  "skill_name": "Assign Initial Positions",
+  "checker_kept": 0,
+  "checker_rejected": 3,
+  "accuracy": {
+    "no_skills": 1.0,
+    "forced_skill": 1.0,
+    "applicability_selected": 1.0
+  },
+  "correct_counts": {
+    "no_skills": 3,
+    "forced_skill": 3,
+    "applicability_selected": 3
+  },
+  "forced_vs_no_skills": {
+    "repaired": 0,
+    "broken": 0,
+    "unchanged_correct": 3,
+    "unchanged_wrong": 0,
+    "net_correct_change": 0,
+    "positive_transfer_rate_given_baseline_wrong": null,
+    "negative_transfer_rate_given_baseline_correct": 0.0
+  },
+  "parse_failures": {
+    "no_skills": 0,
+    "forced_skill": 0
+  },
+  "by_difficulty": {
+    "five_objects": {
+      "n": 1,
+      "no_skills_correct": 1,
+      "forced_skill_correct": 1,
+      "applicability_selected_correct": 1
+    },
+    "seven_objects": {
+      "n": 1,
+      "no_skills_correct": 1,
+      "forced_skill_correct": 1,
+      "applicability_selected_correct": 1
+    },
+    "three_objects": {
+      "n": 1,
+      "no_skills_correct": 1,
+      "forced_skill_correct": 1,
+      "applicability_selected_correct": 1
+    }
+  },
+  "interpretation_warning": "Tiny, exploratory DEV subset only; not a held-out final test. The checker verdicts are reused from the earlier control run; identical solver prompts reuse the same model response. Repaired/broken counts indicate solver accuracy changes on these questions; they do not establish causal reliability or significance.",
+  "library_file": "skills/library_ungated_qwen3b_final.json",
+  "cached_judge_decisions": "results/applicability_controls/live/decisions.csv"
+}

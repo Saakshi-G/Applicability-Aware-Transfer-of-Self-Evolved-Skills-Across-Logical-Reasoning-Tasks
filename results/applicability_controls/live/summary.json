@@ -1,0 +1,47 @@
+{
+  "total_decisions": 15,
+  "labeled_control_decisions": 12,
+  "control_matches": 12,
+  "control_match_rate": 1.0,
+  "parsed_or_empty_response_rejections": 0,
+  "by_control": {
+    "source_positive": {
+      "decisions": 3,
+      "kept": 3,
+      "rejected": 0,
+      "matched_hypothesis": 3
+    },
+    "source_negative": {
+      "decisions": 3,
+      "kept": 0,
+      "rejected": 3,
+      "matched_hypothesis": 3
+    },
+    "target_negative": {
+      "decisions": 3,
+      "kept": 0,
+      "rejected": 3,
+      "matched_hypothesis": 3
+    },
+    "target_positive": {
+      "decisions": 3,
+      "kept": 3,
+      "rejected": 0,
+      "matched_hypothesis": 3
+    },
+    "borderline_transfer_unlabeled": {
+      "decisions": 3,
+      "kept": 0,
+      "rejected": 3,
+      "matched_hypothesis": null
+    }
+  },
+  "interpretation_warning": "Expected decisions are hypotheses for diagnostic controls, not expert-labeled ground truth. A control match rate is not solver accuracy, skill usefulness, or transfer performance. The synthetic swap skill was NOT learned from Logical Deduction.",
+  "mode": "REAL GEMINI BBH VALIDATION/DEV CONTROL CHECK",
+  "partial_run": false,
+  "library_file": "skills/library_ungated_qwen3b_final.json",
+  "data_splits": {
+    "logical_deduction": "validation",
+    "tracking_shuffled_objects": "dev"
+  }
+}

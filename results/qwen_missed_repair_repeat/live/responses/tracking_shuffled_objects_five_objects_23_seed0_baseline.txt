@@ -1,0 +1,32 @@
+To solve this problem, we need to track the balls each player has after each swap. Let's go through the swaps step by step:
+
+1. **Initial Setup:**
+   - Alice: Brown
+   - Bob: Purple
+   - Claire: Black
+   - Dave: Green
+   - Eve: Yellow
+
+2. **First Swap: Claire and Alice swap balls.**
+   - Alice: Black
+   - Claire: Brown
+
+3. **Second Swap: Bob and Alice swap balls.**
+   - Alice: Purple
+   - Bob: Brown
+
+4. **Third Swap: Eve and Dave swap balls.**
+   - Eve: Green
+   - Dave: Yellow
+
+5. **Fourth Swap: Dave and Claire swap balls.**
+   - Dave: Black
+   - Claire: Green
+
+6. **Fifth Swap: Alice and Bob swap balls.**
+   - Alice: Green
+   - Bob: Purple
+
+After all the swaps, Claire has the Green ball.
+
+FINAL ANSWER: (D)

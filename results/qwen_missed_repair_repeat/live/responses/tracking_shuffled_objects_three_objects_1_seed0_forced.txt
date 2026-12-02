@@ -1,0 +1,25 @@
+To solve this problem, we need to track the positions of the books as each swap occurs. Let's start with the initial positions and then follow each swap step by step.
+
+1. **Initial Positions:**
+   - Alice: Hound of the Baskervilles
+   - Bob: The Odyssey
+   - Claire: Catch-22
+
+2. **First Swap: Claire and Alice swap books.**
+   - Alice: Catch-22
+   - Bob: The Odyssey
+   - Claire: Hound of the Baskervilles
+
+3. **Second Swap: Bob and Claire swap books.**
+   - Alice: Catch-22
+   - Bob: Hound of the Baskervilles
+   - Claire: The Odyssey
+
+4. **Third Swap: Alice and Bob swap books.**
+   - Alice: Hound of the Baskervilles
+   - Bob: Catch-22
+   - Claire: The Odyssey
+
+At the end of the semester, Alice has Hound of the Baskervilles.
+
+FINAL ANSWER: (A)

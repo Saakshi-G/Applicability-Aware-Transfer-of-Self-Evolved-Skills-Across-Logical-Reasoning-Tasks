@@ -1,0 +1,32 @@
+{
+  "mode": "live",
+  "split": "tracking_shuffled_objects:dev",
+  "screened_questions": 20,
+  "baseline_errors_found": 0,
+  "baseline_parse_failures_in_screen": 0,
+  "selected_baseline_wrong_questions": 0,
+  "desired_baseline_wrong_questions": 3,
+  "max_screen": 20,
+  "enough_baseline_errors_found": false,
+  "checker": {
+    "kept": 0,
+    "rejected": 0,
+    "indeterminate": 0
+  },
+  "correct_on_selected_subset": {
+    "no_skills": 0,
+    "forced_skill": 0,
+    "applicability_selected": 0
+  },
+  "conditional_accuracy_on_selected_subset": {
+    "no_skills": null,
+    "forced_skill": null,
+    "applicability_selected": null
+  },
+  "forced_skill_repairs": 0,
+  "checker_kept_repairs": 0,
+  "checker_rejected_but_forced_repaired": 0,
+  "checker_rejected_and_forced_stayed_wrong": 0,
+  "forced_solver_parse_failures": 0,
+  "warning": "These examples were intentionally selected because the no-skills model was wrong. Conditional accuracy is not representative accuracy on the full dev/test set. No negative-transfer rate can be estimated on this subset because it contains no baseline-correct cases. A repaired answer does not prove the skill caused the change; these are a tiny DEV pilot, not held-out or statistically significant results."
+}

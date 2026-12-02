@@ -1,0 +1,47 @@
+To solve this problem, we need to track the positions of the balls as each pair of players swaps. Let's go through each swap step by step.
+
+1. **Initial Positions:**
+   - Alice: Brown ball
+   - Bob: Purple ball
+   - Claire: Black ball
+   - Dave: Green ball
+   - Eve: Yellow ball
+
+2. **First Swap: Claire and Alice swap balls.**
+   - Alice: Black ball
+   - Claire: Brown ball
+   - Bob: Purple ball
+   - Dave: Green ball
+   - Eve: Yellow ball
+
+3. **Second Swap: Bob and Alice swap balls.**
+   - Alice: Purple ball
+   - Claire: Brown ball
+   - Bob: Black ball
+   - Dave: Green ball
+   - Eve: Yellow ball
+
+4. **Third Swap: Eve and Dave swap balls.**
+   - Alice: Purple ball
+   - Claire: Brown ball
+   - Bob: Black ball
+   - Dave: Yellow ball
+   - Eve: Green ball
+
+5. **Fourth Swap: Dave and Claire swap balls.**
+   - Alice: Purple ball
+   - Claire: Yellow ball
+   - Bob: Black ball
+   - Dave: Brown ball
+   - Eve: Green ball
+
+6. **Fifth Swap: Alice and Bob swap balls.**
+   - Alice: Black ball
+   - Claire: Yellow ball
+   - Bob: Purple ball
+   - Dave: Brown ball
+   - Eve: Green ball
+
+At the end of the game, Claire has the yellow ball.
+
+FINAL ANSWER: (E)

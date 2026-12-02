@@ -1,0 +1,25 @@
+To solve this problem, we need to track the books each person has after each swap. Let's go through the swaps step by step.
+
+1. **Initial Setup:**
+   - Alice: Hound of the Baskervilles
+   - Bob: The Odyssey
+   - Claire: Catch-22
+
+2. **First Swap: Claire and Alice swap books.**
+   - Alice now has Catch-22
+   - Claire now has Hound of the Baskervilles
+   - Bob: The Odyssey (unchanged)
+
+3. **Second Swap: Bob and Claire swap books.**
+   - Claire now has The Odyssey
+   - Bob now has Catch-22
+   - Alice: Catch-22 (unchanged)
+
+4. **Third Swap: Alice and Bob swap books.**
+   - Alice now has The Odyssey
+   - Bob now has Hound of the Baskervilles
+   - Claire: The Odyssey (unchanged)
+
+At the end of the semester, Alice has The Odyssey.
+
+FINAL ANSWER: (B)

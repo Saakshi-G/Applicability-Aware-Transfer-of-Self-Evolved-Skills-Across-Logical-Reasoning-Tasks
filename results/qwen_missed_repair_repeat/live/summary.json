@@ -1,0 +1,54 @@
+{
+  "mode": "live",
+  "split": "tracking_shuffled_objects:dev",
+  "question_ids": [
+    "tracking_shuffled_objects_three_objects:1",
+    "tracking_shuffled_objects_five_objects:23"
+  ],
+  "skill": "Assign Initial Positions",
+  "checker": "REJECT (reused from prior Qwen + Gemini pilot; not rejudged)",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "temperature": 0.0,
+  "expected_paired_trials": 10,
+  "completed_paired_trials": 10,
+  "valid_answer_pairs": 10,
+  "effect_counts": {
+    "repaired": 10,
+    "broken": 0,
+    "unchanged_correct": 0,
+    "unchanged_wrong": 0,
+    "unparseable": 0
+  },
+  "original_repairs_reproduced": 10,
+  "per_question": {
+    "tracking_shuffled_objects_three_objects:1": {
+      "trials": 5,
+      "valid_answer_pairs": 5,
+      "baseline_correct": 0,
+      "forced_correct": 5,
+      "repaired": 5,
+      "broken": 0,
+      "unchanged_wrong": 0,
+      "unchanged_correct": 0,
+      "unparseable": 0
+    },
+    "tracking_shuffled_objects_five_objects:23": {
+      "trials": 5,
+      "valid_answer_pairs": 5,
+      "baseline_correct": 0,
+      "forced_correct": 5,
+      "repaired": 5,
+      "broken": 0,
+      "unchanged_wrong": 0,
+      "unchanged_correct": 0,
+      "unparseable": 0
+    }
+  },
+  "caveat": "These two DEV questions were selected AFTER a pilot showed that a rejected skill repaired them. This repeatability check is not an unbiased estimate of positive transfer or solver accuracy. Qwen via Ollama is generally quantized and differs from the team's SOL model. At temperature=0, seeds may yield identical outputs; repeated identical results are not statistically independent evidence. Changes under nonzero temperature can reflect sampling variation. The saved applicability judge decisions were not rerun."
+}
