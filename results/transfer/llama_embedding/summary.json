@@ -1,0 +1,48 @@
+{
+  "library": "skills/library_ungated_qwen3b_final.json",
+  "n_skills": 10,
+  "target": "tracking_shuffled_objects/test",
+  "k": 3,
+  "seed": 0,
+  "model": "hf:meta-llama/Llama-3.1-8B-Instruct",
+  "retriever": "embedding",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_backend": "hf_mean_pool",
+  "cross_encoder_model": "cross-encoder/ms-marco-TinyBERT-L-2-v2",
+  "cross_encoder_device": "auto",
+  "judge_model": "hf:meta-llama/Llama-3.1-8B-Instruct (same as solver)",
+  "conditions": {
+    "no_skills": {
+      "n": 150,
+      "accuracy": 0.6933,
+      "transfer_gain": 0.0,
+      "repaired": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "parse_failures": 6,
+      "mean_skills_shown": 0.0,
+      "cost": {
+        "calls": 150,
+        "prompt_chars": 130805,
+        "seconds": 254.8,
+        "prompts_reused": 0
+      }
+    },
+    "similarity": {
+      "n": 150,
+      "accuracy": 0.5133,
+      "transfer_gain": -0.18,
+      "repaired": 18,
+      "broken": 45,
+      "p_value": 0.0009,
+      "parse_failures": 11,
+      "mean_skills_shown": 3.0,
+      "cost": {
+        "calls": 150,
+        "prompt_chars": 268786,
+        "seconds": 331.7,
+        "prompts_reused": 0
+      }
+    }
+  }
+}
